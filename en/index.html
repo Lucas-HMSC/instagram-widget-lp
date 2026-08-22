@@ -229,7 +229,7 @@ data.<span style="color:oklch(var(--ink-rev) / .82)">forEach</span>(post <span s
           <p class="reveal mt-4 text-lg text-ink-soft">The cards below are loaded in real time with a single <code class="mono text-ocean text-[0.9em]">fetch()</code> call to our API.</p>
         </div>
 
-        <div id="ig-feed-grid" class="reveal mt-12 grid grid-cols-1 sm:grid-cols-3 gap-4" aria-live="polite"></div>
+        <div id="ig-feed-grid" class="reveal mt-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4" aria-live="polite"></div>
 
         <div id="ig-auth-notice" class="hidden mt-8 card p-5 flex items-start gap-4" style="border-color: oklch(var(--brand) / .35); background-color: oklch(var(--brand) / .06);">
           <div class="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center" style="background-color: oklch(var(--brand) / .14);">
@@ -342,21 +342,21 @@ data.<span style="color:oklch(var(--ink-rev) / .82)">forEach</span>(post <span s
   <!-- Live feed: fetches the real API and renders into #ig-feed-grid -->
   <script>
     (function () {
-      var FEED_URL = "https://luck.app.br/api/v1/widget/feed/4c9499a8-e20c-41c7-a668-caa36b52b912?limit=3";
+      var FEED_URL = "https://luck.app.br/api/v1/widget/feed/4c9499a8-e20c-41c7-a668-caa36b52b912?limit=5";
       var grid = document.getElementById("ig-feed-grid");
       var notice = document.getElementById("ig-auth-notice");
       if (!grid) return;
 
       function placeholder() {
         return '' +
-          '<div class="card overflow-hidden">' +
+          '<div class="card overflow-hidden flex flex-col justify-between" style="background-color: oklch(var(--bg));">' +
           '<div class="aspect-square flex flex-col items-center justify-center gap-3" style="background-color: oklch(var(--surface-2));">' +
-          '<div class="w-14 h-14 rounded-full flex items-center justify-center border border-line skeleton" style="background-color: oklch(var(--bg));">' +
-          '<svg class="w-7 h-7 text-ink-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' +
+          '<div class="w-12 sm:w-14 h-12 sm:h-14 rounded-full flex items-center justify-center border border-line skeleton" style="background-color: oklch(var(--bg));">' +
+          '<svg class="w-6 sm:w-7 h-6 sm:h-7 text-ink-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' +
           '</div>' +
           '<p class="text-ink-mute text-xs font-medium text-center leading-snug">Awaiting<br>authentication</p>' +
           '</div>' +
-          '<div class="p-4 space-y-2.5">' +
+          '<div class="p-3.5 sm:p-4 space-y-2.5">' +
           '<div class="h-2.5 rounded-full w-full skeleton" style="background-color: oklch(var(--surface-2));"></div>' +
           '<div class="h-2.5 rounded-full w-4/5 skeleton" style="background-color: oklch(var(--surface-2));"></div>' +
           '<div class="h-2.5 rounded-full w-2/3 skeleton" style="background-color: oklch(var(--surface-2));"></div>' +
@@ -367,23 +367,23 @@ data.<span style="color:oklch(var(--ink-rev) / .82)">forEach</span>(post <span s
         var src = post.media_type === "VIDEO" ? (post.thumbnail_url || post.media_url) : post.media_url;
         var caption = (post.caption || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         return '' +
-          '<a href="' + post.permalink + '" target="_blank" rel="noopener noreferrer" class="card card-hover overflow-hidden block group">' +
+          '<a href="' + post.permalink + '" target="_blank" rel="noopener noreferrer" class="card card-hover overflow-hidden block group flex flex-col justify-between">' +
           '<div class="aspect-square overflow-hidden" style="background-color: oklch(var(--surface-2));">' +
           '<img src="' + src + '" alt="Instagram post" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />' +
           '</div>' +
-          '<div class="p-4">' +
-          '<p class="text-xs text-ink-soft leading-relaxed" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">' + caption + '</p>' +
+          '<div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">' +
+          '<p class="text-xs text-ink-soft leading-relaxed" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">' + (caption || "View post on Instagram") + '</p>' +
           '</div></a>';
       }
 
-      grid.innerHTML = placeholder() + placeholder() + placeholder();
+      grid.innerHTML = placeholder() + placeholder() + placeholder() + placeholder() + placeholder();
 
       fetch(FEED_URL)
         .then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })
         .then(function (r) {
           var posts = r.body && r.body.data;
           if (r.ok && Array.isArray(posts) && posts.length > 0) {
-            grid.innerHTML = posts.map(card).join("");
+            grid.innerHTML = posts.slice(0, 5).map(card).join("");
           } else if (notice) {
             notice.classList.remove("hidden");
           }
